@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayfair Hotel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Georgia', serif; background-color: #f5f0e8; color: #2c2c2c; }
+
+        /* ---- HEADER ---- */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-logo h1 { font-size: 26px; letter-spacing: 3px; color: #d4af37; }
+        .header-logo p { font-size: 11px; letter-spacing: 4px; color: #aaa; margin-top: 2px; }
+        #headerUser { display: none; align-items: center; gap: 12px; font-size: 14px; }
+        #loggedInName { color: #d4af37; }
+        .btn-logout {
+            padding: 6px 14px; background: transparent; border: 1px solid #d4af37;
+            color: #d4af37; border-radius: 4px; cursor: pointer; font-size: 13px;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { background: #d4af37; color: #1a1a2e; }
+
+        /* ---- HERO ---- */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+                url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1400') center/cover no-repeat;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+        }
+        .hero h2 { font-size: 48px; letter-spacing: 4px; color: #d4af37; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .hero p { font-size: 18px; margin-top: 14px; letter-spacing: 2px; color: #eee; }
+        .hero .scroll-btn {
+            display: inline-block; margin-top: 28px;
+            padding: 14px 36px; background: #d4af37; color: #1a1a2e;
+            border: none; border-radius: 3px; font-size: 15px; font-family: Georgia, serif;
+            cursor: pointer; letter-spacing: 2px; transition: background 0.2s;
+        }
+        .hero .scroll-btn:hover { background: #c9a227; }
+
+        /* ---- PAGES ---- */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ---- LOGIN PAGE ---- */
+        #loginPage {
+            display: flex; justify-content: center; align-items: center;
+            min-height: 80vh; padding: 40px 20px;
+        }
+        .login-box {
+            background: white; padding: 40px; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 100%; max-width: 420px;
+        }
+        login-box h2 { margin-bottom: 6px; color: #1a1a2e; font-size: 24px; }
+        .login-box .subtitle { color: #888; font-size: 13px; margin-bottom: 24px; font-family: Arial, sans-serif; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: bold; color: #333; font-size: 14px; font-family: Arial, sans-serif; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 11px 13px; border: 1px solid #ccc; border-radius: 5px;
+            font-size: 15px; font-family: Arial, sans-serif; transition: border 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #d4af37; }
+        .btn-primary {
+            width: 100%; padding: 13px; background: #1a1a2e; color: white;
+            font-size: 15px; border: none; border-radius: 5px; cursor: pointer;
+            margin-top: 8px; letter-spacing: 1px; font-family: Georgia, serif; transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #0f3460; }
+        .btn-gold {
+            width: 100%; padding: 13px; background: #d4af37; color: #1a1a2e;
+            font-size: 15px; border: none; border-radius: 5px; cursor: pointer;
+            margin-top: 8px; letter-spacing: 1px; font-family: Georgia, serif; transition: background 0.2s;
+        }
+        .btn-outline:hover { border-color: #1a1a2e; }
+        .error-msg { color: #c0392b; font-size: 13px; margin-top: 6px; display: none; font-family: Arial, sans-serif; }
+        .divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+
+        /* ---- MAIN APP ---- */
+        #mainApp { display: none; }
+        .nav-tabs {
+            background: #1a1a2e; display: flex; justify-content: center;
+            gap: 0; border-bottom: 3px solid #d4af37;
+        }
+        .nav-tab {
+            padding: 14px 28px; background: transparent; border: none; color: #aaa;
+            font-size: 14px; cursor: pointer; letter-spacing: 2px;
+            font-family: Georgia, serif; transition: all 0.2s; border-bottom: 3px solid transparent;
+            margin-bottom: -3px;
+        }
+        .nav-tab:hover { color: #d4af37; }
+        .nav-tab.active { color: #d4af37; border-bottom: 3px solid #d4af37; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ---- ROOMS TAB ---- */
+        .section-title {
+            text-align: center; padding: 50px 20px 30px;
+        }
+        .section-title h2 { font-size: 32px; color: #1a1a2e; letter-spacing: 3px; }
+        .section-title p { color: #888; margin-top: 8px; font-family: Arial, sans-serif; font-size: 15px; }
+        .gold-line { width: 60px; height: 2px; background: #d4af37; margin: 14px auto 0; }
+
+        /* Room Cards Grid */
+        .rooms-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px;
+        }
+        .room-card {
+            background: white; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        room-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.18); }
+        .room-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+        .room-card-body { padding: 18px 20px 20px; }
+        .room-card-body h3 { font-size: 20px; color: #1a1a2e; margin-bottom: 6px; }
+        .room-price { color: #d4af37; font-size: 18px; font-weight: bold; margin-bottom: 10px; font-family: Arial, sans-serif; }
+        .room-card-body p { color: #666; font-size: 14px; font-family: Arial, sans-serif; line-height: 1.5; margin-bottom: 14px; }
+        .room-features { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .feature-tag {
+            background: #f5f0e8; color: #555; padding: 4px 10px;
+            border-radius: 12px; font-size: 12px; font-family: Arial, sans-serif;
+        }
+        .btn-view {
+            width: 100%; padding: 11px; background: #1a1a2e; color: white;
+            border: none; border-radius: 5px; cursor: pointer; font-size: 14px;
+            font-family: Georgia, serif; letter-spacing: 1px; transition: background 0.2s;
+        }
+        .btn-view:hover { background: #0f3460; }
+
+        /* ---- ROOM DETAIL PAGE ---- */
+        #roomDetailPage { display: none; }
+        .detail-hero {
+            position: relative; height: 380px; overflow: hidden;
+        }
+        .detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+        .detail-hero-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 30px 40px 30px;
+            color: white;
+        }
+        .detail-hero-overlay h2 { font-size: 36px; letter-spacing: 2px; color: #d4af37; }
+        .detail-hero-overlay .detail-price { font-size: 22px; margin-top: 6px; font-family: Arial, sans-serif; }
+        .btn-back {
+            position: absolute; top: 18px; left: 18px;
+            background: rgba(0,0,0,0.5); color: white; border: 1px solid #d4af37;
+            padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;
+            font-family: Arial, sans-serif; transition: all 0.2s; z-index: 10;
+        }
+        .btn-back:hover { background: #d4af37; color: #1a1a2e; }
+        .detail-body {
+            max-width: 900px; margin: 0 auto; padding: 40px 24px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+        }
+        @media (max-width: 640px) { .detail-body { grid-template-columns: 1fr; gap: 24px; } }
+        .detail-section h3 { font-size: 20px; color: #1a1a2e; margin-bottom: 14px; border-bottom: 2px solid #d4af37; padding-bottom: 6px; }
+        .detail-section p { color: #555; font-family: Arial, sans-serif; line-height: 1.7; font-size: 15px; }
+        .amenity-list { list-style: none; padding: 0; }
+        .amenity-list li { padding: 7px 0; color: #555; font-family: Arial, sans-serif; font-size: 14px; border-bottom: 1px solid #f0ece4; }
+        .amenity-list li::before { content: "✦ "; color: #d4af37; font-size: 11px; }
+        .detail-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .detail-gallery img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; }
+        .btn-book-now {
+            display: block; width: 100%; padding: 16px; background: #d4af37; color: #1a1a2e;
+            font-size: 16px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px;
+            font-family: Georgia, serif; letter-spacing: 2px; font-weight: bold; transition: background 0.2s;
+        }
+        .btn-book-now:hover { background: #c9a227; }
+
+        /* ---- REVIEWS TAB ---- */
+        .reviews-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px; max-width: 1000px; margin: 0 auto; padding: 0 24px 60px;
+        }
+        .review-card {
+            background: white; padding: 24px; border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08); border-left: 4px solid #d4af37;
+        }
+        .review-stars { color: #d4af37; font-size: 18px; margin-bottom: 10px; }
+        .review-text { color: #555; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.7; margin-bottom: 14px; font-style: italic; }
+        .review-author { display: flex; align-items: center; gap: 10px; }
+        .review-avatar {
+            width: 42px; height: 42px; border-radius: 50%; background: #1a1a2e;
+            display: flex; align-items: center; justify-content: center;
+            color: #d4af37; font-size: 16px; font-weight: bold; font-family: Arial, sans-serif;
+        }
+        .review-author-info strong { display: block; font-size: 14px; color: #1a1a2e; }
+        .review-author-info span { font-size: 12px; color: #999; font-family: Arial, sans-serif; }
+
+        /* ---- BOOKING TAB ---- */
+        .booking-container {
+            max-width: 700px; margin: 0 auto; padding: 30px 24px 60px;
+        }
+        .step-indicator {
+            display: flex; justify-content: center; gap: 0; margin-bottom: 32px;
+        }
+        .step {
+            padding: 10px 20px; background: #e0d8c8; color: #888;
+            font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 1px;
+            border-right: 2px solid white;
+        }
+        .step:last-child { border-right: none; }
+        .step.active { background: #1a1a2e; color: #d4af37; }
+        .step.done { background: #d4af37; color: #1a1a2e; }
+        .booking-card-box {
+            background: white; border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden;
+        }
+        .booking-card-header {
+            background: #1a1a2e; color: #d4af37; padding: 20px 24px;
+            font-size: 18px; letter-spacing: 2px;
+        }
+        .booking-card-body { padding: 28px; }
+        .booking-card-body .form-group { margin-bottom: 18px; }
+        .confirm-box { background: #f0f9f0; border: 1px solid #28a745; border-radius: 8px; padding: 24px; }
+        .confirm-box h3 { color: #1a5c2e; margin-bottom: 14px; font-size: 18px; }
+        .confirm-detail { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e8f4e8; font-family: Arial, sans-serif; font-size: 14px; }
+        .confirm-detail:last-child { border-bottom: none; }
+        .confirm-detail strong { color: #333; }
+        .confirm-detail span { color: #555; }
+        .total-row { background: #1a5c2e; color: white; padding: 14px 18px; border-radius: 5px; display: flex; justify-content: space-between; margin-top: 14px; font-size: 16px; font-family: Arial, sans-serif; }
+        .payment-box { background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        .payment-header { background: #d4af37; color: #1a1a2e; padding: 18px 24px; font-size: 18px; letter-spacing: 2px; }
+        .payment-body { padding: 28px; }
+        .pay-options { margin: 16px 0; }
+        .pay-option-label {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            border: 1px solid #ddd; border-radius: 6px; margin-bottom: 10px; cursor: pointer;
+            font-family: Arial, sans-serif; font-size: 14px; transition: all 0.2s;
+        }
+        .pay-option-label:hover { border-color: #d4af37; }
+        .pay-option-label input[type=radio] { width: auto; accent-color: #d4af37; }
+        #customAmountGroup { display: none; margin-top: 10px; }
+        .invoice-box {
+            background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden; padding: 32px; text-align: center;
+        }
+        .invoice-check { font-size: 54px; color: #28a745; margin-bottom: 10px; }
+        .invoice-box h3 { font-size: 24px; color: #1a1a2e; margin-bottom: 6px; }
+        .ref-badge {
+            background: #1a1a2e; color: #d4af37; padding: 12px 24px; border-radius: 5px;
+            display: inline-block; font-size: 22px; letter-spacing: 4px; margin: 18px 0;
+            font-family: Arial, sans-serif;
+        }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-family: Arial, sans-serif; }
+        .invoice-table td { padding: 10px 12px; font-size: 14px; border-bottom: 1px solid #f0ece4; text-align: left; }
+        .invoice-table td:last-child { text-align: right; color: #555; }
+        .invoice-table .total-tr td { background: #1a1a2e; color: white; font-size: 15px; font-weight: bold; border-bottom: none; }
+        .invoice-table .total-tr td:last-child { color: #d4af37; }
+
+        /* ---- HISTORY TAB ---- */
+        .history-container { max-width: 800px; margin: 0 auto; padding: 20px 24px 60px; }
+        .history-card {
+            background: white; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 18px; overflow: hidden;
+        }
+        .history-card-header {
+            background: #1a1a2e; padding: 14px 20px; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        .history-card-header .room-name { color: #d4af37; font-size: 17px; }
+        .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-family: Arial, sans-serif; font-weight: bold; }
+        .badge-paid { background: #d4edda; color: #155724; }
+        .badge-partial { background: #fff3cd; color: #856404; }
+        .history-card-body { padding: 18px 20px; font-family: Arial, sans-serif; }
+        .history-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; border-bottom: 1px solid #f5f0e8; }
+        .history-row:last-child { border-bottom: none; }
+        .history-row span:first-child { color: #888; }
+        .history-row span:last-child { color: #333; font-weight: bold; }
+        .no-history { text-align: center; color: #aaa; padding: 50px; font-family: Arial, sans-serif; }
+
+        /* ---- FOOTER ---- */
+        footer {
+            background: #1a1a2e; color: #888; text-align: center;
+            padding: 28px 20px; font-size: 13px; font-family: Arial, sans-serif; letter-spacing: 1px;
+        }
+        footer .footer-gold { color: #d4af37; font-size: 18px; letter-spacing: 3px; margin-bottom: 8px; font-family: Georgia, serif; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 600px) {
+            .hero h2 { font-size: 30px; }
+            .rooms-grid { grid-template-columns: 1fr; }
+            .nav-tab { padding: 12px 14px; font-size: 12px; letter-spacing: 1px; }
+            .detail-hero { height: 240px; }
+            .detail-hero-overlay h2 { font-size: 24px; }
+            .step { padding: 8px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-logo">
+        <h1>MAYFAIR</h1>
+        <p>LUXURY HOTEL & RESORT</p>
+    </div>
+    <div id="headerUser">
+        <span id="loggedInName"></span>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="loginPage">
+    <div class="login-box">
+        <h2>Welcome to Mayfair</h2>
+        <p class="subtitle">Sign in to book your stay at Mayfair Hotel</p>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password">
+        </div>
+        <p class="error-msg" id="loginError">Invalid username or password!</p>
+        <button class="btn-primary" onclick="login()">Sign In</button>
+        <button class="btn-outline" onclick="toggleRegister()">New guest? Create account</button>
+
+        <div id="registerSection" style="display:none;">
+            <hr class="divider">
+            <h3 style="color:#1a1a2e; margin-bottom:16px; font-size:18px;">Create Account</h3>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="Your full name">
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="regUsername" placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="Choose a password">
+            </div>
+            <p class="error-msg" id="regError"></p>
+            <button class="btn-gold" onclick="register()">Register</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="mainApp">
+
+    <!-- ROOM DETAIL PAGE (overlay) -->
+    <div id="roomDetailPage">
+        <div class="detail-hero" id="detailHero">
+            <img id="detailHeroImg" src="" alt="Room">
+            <button class="btn-back" onclick="closeRoomDetail()">← Back to Rooms</button>
+            <div class="detail-hero-overlay">
+                <h2 id="detailName"></h2>
+                <div class="detail-price" id="detailPrice"></div>
+            </div>
+        </div>
+        <div class="detail-body">
+            <div>
+                <div class="detail-section">
+                    <h3>About This Room</h3>
+                    <p id="detailDesc"></p>
+                </div>
+                <div class="detail-section" style="margin-top:28px;">
+                    <h3>Room Gallery</h3>
+                    <div class="detail-gallery" id="detailGallery"></div>
+                </div>
+            </div>
+            <div>
+                <div class="detail-section">
+                    <h3>Amenities</h3>
+                    <ul class="amenity-list" id="detailAmenities"></ul>
+                </div>
+                <button class="btn-book-now" onclick="startBookingFromDetail()">Book This Room</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAV TABS -->
+    <div id="appNav">
+        <div class="nav-tabs">
+            <button class="nav-tab active" id="tabRooms"   onclick="switchMainTab('rooms')">Our Rooms</button>
+            <button class="nav-tab"        id="tabReviews" onclick="switchMainTab('reviews')">Guest Reviews</button>
+            <button class="nav-tab"        id="tabBook"    onclick="switchMainTab('book')">Book a Room</button>
+            <button class="nav-tab"        id="tabHistory" onclick="switchMainTab('history')">My Bookings</button>
+        </div>
+
+        <!-- ROOMS TAB -->
+        <div class="tab-content active" id="tabRoomsContent">
+            <div class="section-title">
+                <h2>OUR ROOMS</h2>
+                <p>Select a room to view full details and amenities</p>
+                <div class="gold-line"></div>
+            </div>
+            <div class="rooms-grid" id="roomsGrid"></div>
+        </div>
+
+        <!-- REVIEWS TAB -->
+        <div class="tab-content" id="tabReviewsContent">
+            <div class="section-title">
+                <h2>GUEST REVIEWS</h2>
+                <p>What our guests say about their stay</p>
+                <div class="gold-line"></div>
+            </div>
+            <div class="reviews-grid" id="reviewsGrid"></div>
+        </div>
+
+        <!-- BOOKING TAB -->
+        <div class="tab-content" id="tabBookContent">
+            <div class="booking-container">
+                <div class="section-title" style="padding-top:20px;">
+                    <h2>BOOK YOUR STAY</h2>
+                    <div class="gold-line"></div>
+                </div>
+                <div class="step-indicator">
+                    <div class="step active" id="step1">1. DETAILS</div>
+                    <div class="step" id="step2">2. CONFIRM</div>
+                    <div class="step" id="step3">3. PAYMENT</div>
+                    <div class="step" id="step4">4. INVOICE</div>
+                </div>
+
+                <!-- Step 1: Form -->
+                <div id="bookingFormWrap" class="booking-card-box">
+                    <div class="booking-card-header">Reservation Details</div>
+                    <div class="booking-card-body">
+                        <div class="form-group"><label>Guest Name</label><input type="text" id="guestName" placeholder="Your full name"></div>
+                        <div class="form-group"><label>Email Address</label><input type="email" id="bookEmail" placeholder="your@email.com"></div>
+                        <div class="form-group"><label>Phone Number</label><input type="tel" id="bookPhone" placeholder="+91 XXXXX XXXXX"></div>
+                        <div class="form-group">
+                            <label>Room Type</label>
+                            <select id="bookRoomType">
+                                <option value="">-- Select Room --</option>
+                                <option value="Single" data-price="1500">Single Room — ₹1,500/night</option>
+                                <option value="Double" data-price="2500">Double Room — ₹2,500/night</option>
+                                <option value="Suite"  data-price="5000">Suite — ₹5,000/night</option>
+                                <option value="Deluxe" data-price="3500">Deluxe Room — ₹3,500/night</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Check-In Date</label><input type="date" id="bookCheckin"></div>
+                        <div class="form-group"><label>Check-Out Date</label><input type="date" id="bookCheckout"></div>
+                        <div class="form-group"><label>Number of Guests</label><input type="number" id="bookGuests" min="1" max="10" placeholder="e.g. 2"></div>
+                        <button class="btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Confirmation -->
+                <div id="confirmWrap" style="display:none;">
+                    <div class="confirm-box">
+                        <h3>✔ Booking Confirmed — Proceed to Payment</h3>
+                        <div class="confirm-detail"><strong>Guest Name</strong><span id="c-name"></span></div>
+                        <div class="confirm-detail"><strong>Email</strong><span id="c-email"></span></div>
+                        <div class="confirm-detail"><strong>Phone</strong><span id="c-phone"></span></div>
+                        <div class="confirm-detail"><strong>Room Type</strong><span id="c-room"></span></div>
+                        <div class="confirm-detail"><strong>Check-In</strong><span id="c-checkin"></span></div>
+                        <div class="confirm-detail"><strong>Check-Out</strong><span id="c-checkout"></span></div>
+                        <div class="confirm-detail"><strong>Nights</strong><span id="c-nights"></span></div>
+                        <div class="confirm-detail"><strong>Guests</strong><span id="c-guests"></span></div>
+                        <div class="total-row"><span>Total Amount</span><span>₹<span id="c-total"></span></span></div>
+                        <button class="btn-gold" style="margin-top:18px;" onclick="proceedToPayment()">Proceed to Payment →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Payment -->
+                <div id="paymentWrap" style="display:none;" class="payment-box">
+                    <div class="payment-header">Secure Payment</div>
+                    <div class="payment-body">
+                        <p style="font-family:Arial,sans-serif; color:#666; margin-bottom:16px; font-size:14px;">Total due: <strong style="color:#1a1a2e; font-size:18px;">₹<span id="p-total"></span></strong></p>
+                        <div class="pay-options">
+                            <label class="pay-option-label"><input type="radio" name="payOption" value="full" onclick="toggleCustom(false)" checked><div><strong>Pay Full Amount</strong><div style="font-size:12px;color:#888;">Clear the entire amount now</div></div></label>
+                            <label class="pay-option-label"><input type="radio" name="payOption" value="advance" onclick="toggleCustom(false)"><div><strong>50% Advance Deposit</strong><div style="font-size:12px;color:#888;">Pay half now, rest at check-in</div></div></label>
+                            <label class="pay-option-label"><input type="radio" name="payOption" value="custom" onclick="toggleCustom(true)"><div><strong>Custom Amount</strong><div style="font-size:12px;color:#888;">Enter any amount you prefer</div></div></label>
+                            <div id="customAmountGroup">
+                                <div class="form-group"><label>Enter Amount (₹)</label><input type="number" id="customAmount" placeholder="Enter amount" min="1"></div>
+                            </div>
+                        </div>
+                        <hr class="divider">
+                        <div class="form-group"><label>Name on Card</label><input type="text" id="cardName" placeholder="As printed on card"></div>
+                        <div class="form-group"><label>Card Number</label><input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" oninput="formatCard(this)"></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                            <div class="form-group"><label>Expiry (MM/YY)</label><input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5"></div>
+                            <div class="form-group"><label>CVV</label><input type="text" id="cardCVV" placeholder="XXX" maxlength="3"></div>
+                        </div>
+                        <button class="btn-gold" onclick="makePayment()">Pay Now (Demo)</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Invoice -->
+                <div id="invoiceWrap" style="display:none;" class="invoice-box">
+                    <div class="invoice-check">✔</div>
+                    <h3>Payment Successful!</h3>
+                    <p style="color:#888; font-family:Arial,sans-serif; font-size:14px; margin-top:6px;">Your booking at Mayfair Hotel is confirmed.</p>
+                    <div class="ref-badge" id="inv-ref"></div>
+                    <table class="invoice-table">
+                        <tr><td>Guest Name</td><td id="inv-name"></td></tr>
+                        <tr><td>Email</td><td id="inv-email"></td></tr>
+                        <tr><td>Phone</td><td id="inv-phone"></td></tr>
+                        <tr><td>Room Type</td><td id="inv-room"></td></tr>
+                        <tr><td>Check-In</td><td id="inv-checkin"></td></tr>
+                        <tr><td>Check-Out</td><td id="inv-checkout"></td></tr>
+                        <tr><td>Nights</td><td id="inv-nights"></td></tr>
+                        <tr><td>Guests</td><td id="inv-guests"></td></tr>
+                        <tr><td>Total Amount</td><td id="inv-total"></td></tr>
+                        <tr><td>Amount Paid</td><td id="inv-paid"></td></tr>
+                        <tr class="total-tr"><td>Remaining Balance</td><td id="inv-remaining"></td></tr>
+                    </table>
+                    <button class="btn-outline" style="margin-top:20px; max-width:300px;" onclick="newBooking()">Make Another Booking</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div class="tab-content" id="tabHistoryContent">
+            <div class="section-title">
+                <h2>MY BOOKINGS</h2>
+                <p>All your past and upcoming reservations</p>
+                <div class="gold-line"></div>
+            </div>
+            <div class="history-container">
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-gold">MAYFAIR</div>
+    <p>Luxury Hotel &amp; Resort &nbsp;|&nbsp; &copy; 2026 &nbsp;|&nbsp; B.Tech CSE Project</p>
+</footer>
+
+<script>
+    // ===================== DATA =====================
+const ROOMS = [
+    {
+        id: 'single', name: 'Single Room', price: 1500,
+        img: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600',
+        desc: 'Our cozy Single Room is perfect for solo travelers seeking comfort and privacy. Thoughtfully designed with a plush queen bed, ergonomic workspace, and serene city views — everything you need for a productive and restful stay.',
+        features: ['Queen Bed', 'City View', 'Work Desk', 'Free WiFi'],
+        amenities: ['Queen size bed with premium linen', 'High-speed WiFi (unlimited)', 'Air conditioning & heating', 'LED Smart TV (40")', 'Mini refrigerator', 'Ergonomic work desk & chair', 'Ensuite bathroom with rain shower', 'Complimentary toiletries', 'Daily housekeeping', 'Room service (24/7)', 'Safe deposit box', 'Tea & coffee maker'],
+        gallery: ['https://images.unsplash.com/photo-1540518614846-7eded433c457?w=300','https://images.unsplash.com/photo-1571508601891-ca5e7a713859?w=300','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300','https://images.unsplash.com/photo-1565182999561-18d7dc61c393?w=300']
+    },
+    {
+        id: 'double', name: 'Double Room', price: 2500,
+        img: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600',
+        desc: 'Ideal for couples or friends, our Double Room offers generous space with two premium queen beds, elegant furnishings, and a relaxing ambience that makes every stay memorable. Enjoy garden views and modern amenities.',
+        features: ['2 Queen Beds', 'Garden View', 'Seating Area', 'Mini Bar'],
+        amenities: ['Two queen size beds with premium linen', 'High-speed WiFi (unlimited)', 'Air conditioning & heating', 'LED Smart TV (48")', 'Mini bar with refreshments', 'Comfortable seating area', 'Ensuite bathroom with bathtub + shower', 'Complimentary toiletries', 'Daily housekeeping', 'Room service (24/7)', 'Safe deposit box', 'Tea & coffee maker', 'Garden/pool view'],
+        gallery: ['https://images.unsplash.com/photo-1566195992011-5f6b21e539aa?w=300','https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=300','https://images.unsplash.com/photo-1595576508898-0ad5c879a061?w=300','https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=300']
+    },
+    {
+        id: 'suite', name: 'Suite', price: 5000,
+        img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600',
+        desc: 'Experience the pinnacle of luxury in our signature Suite. Featuring a sprawling living room, king bed with the finest linens, a private Jacuzzi, and panoramic city views — designed for those who expect nothing but the best.',
+        features: ['King Bed', 'Panoramic View', 'Private Jacuzzi', 'Living Room'],
+        amenities: ['King size bed with luxury linen', 'Separate living room & dining area', 'Private Jacuzzi + rain shower', 'Panoramic city/sea view', 'High-speed WiFi (unlimited)', 'LED Smart TV (55") + Smart Hub', 'Fully stocked premium mini bar', 'Espresso machine + bar setup', 'Personal butler service', 'Daily housekeeping (twice)', '24/7 room service (priority)', 'Safe deposit box', 'Complimentary airport transfer'],
+        gallery: ['https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300','https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=300','https://images.unsplash.com/photo-1615880484746-a134be9a6ecf?w=300','https://images.unsplash.com/photo-1631049552057-403cdb8f0658?w=300']
+    },
+    {
+        id: 'deluxe', name: 'Deluxe Room', price: 3500,
+        img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600',
+        desc: 'Our Deluxe Room strikes the perfect balance between comfort and luxury. Featuring a king bed, premium furnishings, an elegant lounge corner, and a spa-like bathroom — perfect for business travelers and leisure guests alike.',
+        features: ['King Bed', 'Pool View', 'Lounge Corner', 'Spa Bathroom'],
+        amenities: ['King size bed with premium linen', 'High-speed WiFi (unlimited)', 'Air conditioning & heating', 'LED Smart TV (50")', 'Mini bar with refreshments', 'Lounge corner with sofa', 'Spa-inspired bathroom (bathtub + shower)', 'Premium complimentary toiletries', 'Daily housekeeping', 'Room service (24/7)', 'Safe deposit box', 'Tea & coffee maker', 'Pool/city view'],
+        gallery: ['https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=300','https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?w=300','https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=300','https://images.unsplash.com/photo-1602002418082-a4443e081dd1?w=300']
+    }
+];
+
+const REVIEWS = [
+    { name: 'Priya Sharma', room: 'Suite', rating: 5, date: 'March 2026', text: 'An absolutely magical experience! The Suite was breathtaking — the Jacuzzi, the panoramic views, the butler service. Every detail was perfect. Mayfair has ruined every other hotel for me. Will definitely return!', initial: 'P' },
+    { name: 'Rahul Mehta', room: 'Double Room', rating: 5, date: 'February 2026', text: 'Stayed for our anniversary and the staff went above and beyond. The room was immaculate, the bed incredibly comfortable, and the breakfast was outstanding. The location is perfect too.', initial: 'R' },
+    { name: 'Ananya Gupta', room: 'Deluxe Room', rating: 4, date: 'January 2026', text: 'Excellent value for money. The Deluxe Room was spacious and the spa bathroom was a highlight — soaked in the bathtub for an hour! Staff was friendly and responsive. Highly recommend.', initial: 'A' },
+    { name: 'Vikram Singh', room: 'Single Room', rating: 5, date: 'March 2026', text: 'Business travel made pleasant! The work desk setup was ideal, WiFi was blazing fast, and the bed was the most comfortable I have slept in during any work trip. Already booked again for next month.', initial: 'V' },
+    { name: 'Deepika Nair', room: 'Suite', rating: 5, date: 'December 2025', text: 'Celebrated our honeymoon here and it was a dream. The Suite team had decorated the room with roses and left a bottle of champagne. Service that genuinely comes from the heart. Five stars, no question.', initial: 'D' },
+    { name: 'Arjun Kapoor', room: 'Double Room', rating: 4, date: 'February 2026', text: 'Great hotel for family stays. The Double Room gave us enough space and the kids loved the pool. Breakfast spread is vast and delicious. Minor wait at check-in but everything else was smooth.', initial: 'A' }
+];
+
+// ===================== STATE =====================
+let currentUser = null;
+let bookingData = {};
+let selectedRoomForDetail = null;
+let preSelectedRoom = null;
+
+// ===================== AUTH =====================
+function getUsers() { return JSON.parse(localStorage.getItem('mf_users') || '{}'); }
+function saveUsers(u) { localStorage.setItem('mf_users', JSON.stringify(u)); }
+function getBookings() { return JSON.parse(localStorage.getItem('mf_bk_' + currentUser) || '[]'); }
+function saveBookings(b) { localStorage.setItem('mf_bk_' + currentUser, JSON.stringify(b)); }
+
+function login() {
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value;
+    const users = getUsers();
+    if (users[u] && users[u].password === p) {
+        currentUser = u;
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('headerUser').style.display = 'flex';
+        document.getElementById('loggedInName').innerText = users[u].name;
+        renderRooms(); renderReviews();
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+    }
+}
+
+function toggleRegister() {
+    const s = document.getElementById('registerSection');
+    s.style.display = s.style.display === 'none' ? 'block' : 'none';
+}
+
+function register() {
+    const name = document.getElementById('regName').value.trim();
+    const u    = document.getElementById('regUsername').value.trim();
+    const p    = document.getElementById('regPassword').value;
+    const err  = document.getElementById('regError');
+    if (!name || !u || !p) { err.innerText = 'Please fill all fields!'; err.style.display = 'block'; return; }
+    const users = getUsers();
+    if (users[u]) { err.innerText = 'Username already taken!'; err.style.display = 'block'; return; }
+    users[u] = { name, password: p };
+    saveUsers(users);
+    err.style.display = 'none';
+    alert('Registration successful! Please sign in.');
+    document.getElementById('registerSection').style.display = 'none';
+    document.getElementById('loginUsername').value = u;
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('regName').value = '';
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('headerUser').style.display = 'none';
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    newBooking();
+}
+
+// ===================== RENDER ROOMS =====================
+function renderRooms() {
+    document.getElementById('roomsGrid').innerHTML = ROOMS.map(r => `
+        <div class="room-card" onclick="openRoomDetail('${r.id}')">
+            <img src="${r.img}" alt="${r.name}" loading="lazy">
+            <div class="room-card-body">
+                <h3>${r.name}</h3>
+                <div class="room-price">₹${r.price.toLocaleString('en-IN')}<span style="font-size:13px;color:#aaa;font-weight:normal;">/night</span></div>
+                <p>${r.desc.slice(0, 90)}...</p>
+                <div class="room-features">${r.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}</div>
+                <button class="btn-view">View Details</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===================== ROOM DETAIL =====================
+function openRoomDetail(id) {
+    const r = ROOMS.find(x => x.id === id);
+    selectedRoomForDetail = r;
+    document.getElementById('detailHeroImg').src = r.img;
+    document.getElementById('detailName').innerText = r.name;
+    document.getElementById('detailPrice').innerText = '₹' + r.price.toLocaleString('en-IN') + ' per night';
+    document.getElementById('detailDesc').innerText = r.desc;
+    document.getElementById('detailAmenities').innerHTML = r.amenities.map(a => `<li>${a}</li>`).join('');
+    document.getElementById('detailGallery').innerHTML = r.gallery.map(g => `<img src="${g}" alt="Room" loading="lazy">`).join('');
+    document.getElementById('roomDetailPage').style.display = 'block';
+    document.getElementById('appNav').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeRoomDetail() {
+    document.getElementById('roomDetailPage').style.display = 'none';
+    document.getElementById('appNav').style.display = 'block';
+    switchMainTab('rooms');
+}
+
+function startBookingFromDetail() {
+    preSelectedRoom = selectedRoomForDetail;
+    document.getElementById('roomDetailPage').style.display = 'none';
+    document.getElementById('appNav').style.display = 'block';
+    switchMainTab('book');
+    if (preSelectedRoom) document.getElementById('bookRoomType').value = preSelectedRoom.name;
+}
+
+// ===================== RENDER REVIEWS =====================
+function renderReviews() {
+    document.getElementById('reviewsGrid').innerHTML = REVIEWS.map(r => `
+        <div class="review-card">
+            <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+            <p class="review-text">"${r.text}"</p>
+            <div class="review-author">
+                <div class="review-avatar">${r.initial}</div>
+                <div class="review-author-info">
+                    <strong>${r.name}</strong>
+                    <span>${r.room} &nbsp;|&nbsp; ${r.date}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===================== TABS =====================
+function switchMainTab(tab) {
+    ['rooms','reviews','book','history'].forEach(t => {
+        document.getElementById('tab' + cap(t)).classList.toggle('active', t === tab);
+        document.getElementById('tab' + cap(t) + 'Content').classList.toggle('active', t === tab);
+    });
+    if (tab === 'history') loadHistory();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ===================== BOOKING =====================
+function confirmBooking() {
+    const name     = document.getElementById('guestName').value.trim();
+    const email    = document.getElementById('bookEmail').value.trim();
+    const phone    = document.getElementById('bookPhone').value.trim();
+    const roomSel  = document.getElementById('bookRoomType');
+    const room     = roomSel.value;
+    const price    = parseInt(roomSel.options[roomSel.selectedIndex].getAttribute('data-price') || 0);
+    const checkin  = document.getElementById('bookCheckin').value;
+    const checkout = document.getElementById('bookCheckout').value;
+    const guests   = document.getElementById('bookGuests').value;
+
+    if (!name || !email || !phone || !room || !checkin || !checkout || !guests) { alert('Please fill in all fields!'); return; }
+    if (checkout <= checkin) { alert('Check-out must be after check-in!'); return; }
+
+    const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / 86400000);
+    const total  = price * nights;
+    bookingData  = { name, email, phone, room, checkin, checkout, guests, nights, total };
+
+    document.getElementById('c-name').innerText     = name;
+    document.getElementById('c-email').innerText    = email;
+    document.getElementById('c-phone').innerText    = phone;
+    document.getElementById('c-room').innerText     = room + ' Room';
+    document.getElementById('c-checkin').innerText  = checkin;
+    document.getElementById('c-checkout').innerText = checkout;
+    document.getElementById('c-nights').innerText   = nights + ' night' + (nights > 1 ? 's' : '');
+    document.getElementById('c-guests').innerText   = guests;
+    document.getElementById('c-total').innerText    = total.toLocaleString('en-IN');
+
+    document.getElementById('bookingFormWrap').style.display = 'none';
+    document.getElementById('confirmWrap').style.display     = 'block';
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function proceedToPayment() {
+    document.getElementById('p-total').innerText = bookingData.total.toLocaleString('en-IN');
+    document.getElementById('confirmWrap').style.display = 'none';
+    document.getElementById('paymentWrap').style.display = 'block';
+    setStep(3);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCustom(show) {
+    document.getElementById('customAmountGroup').style.display = show ? 'block' : 'none';
+}
+
+function formatCard(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 16);
+    input.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function makePayment() {
+    const option = document.querySelector('input[name="payOption"]:checked').value;
+    let amountPaid = 0;
+    if (option === 'full') { amountPaid = bookingData.total; }
+    else if (option === 'advance') { amountPaid = Math.ceil(bookingData.total / 2); }
+    else {
+        amountPaid = parseInt(document.getElementById('customAmount').value);
+        if (!amountPaid || amountPaid <= 0) { alert('Please enter a valid amount!'); return; }
+        if (amountPaid > bookingData.total)  { alert('Amount cannot exceed total due!'); return; }
+    }
+    const cardName   = document.getElementById('cardName').value.trim();
+    const cardNumber = document.getElementById('cardNumber').value.trim();
+    if (!cardName || !cardNumber) { alert('Please fill in card details!'); return; }
+
+    const ref       = 'MFH' + Date.now().toString().slice(-7).toUpperCase();
+    const remaining = bookingData.total - amountPaid;
+
+    const bks = getBookings();
+    bks.push({
+        ref, name: bookingData.name, email: bookingData.email, phone: bookingData.phone,
+        room: bookingData.room, checkin: bookingData.checkin, checkout: bookingData.checkout,
+        nights: bookingData.nights, guests: bookingData.guests,
+        total: bookingData.total, paid: amountPaid, remaining,
+        date: new Date().toLocaleDateString('en-IN')
+    });
+    saveBookings(bks);
+
+    document.getElementById('inv-ref').innerText      = ref;
+    document.getElementById('inv-name').innerText     = bookingData.name;
+    document.getElementById('inv-email').innerText    = bookingData.email;
+    document.getElementById('inv-phone').innerText    = bookingData.phone;
+    document.getElementById('inv-room').innerText     = bookingData.room + ' Room';
+    document.getElementById('inv-checkin').innerText  = bookingData.checkin;
+    document.getElementById('inv-checkout').innerText = bookingData.checkout;
+    document.getElementById('inv-nights').innerText   = bookingData.nights + ' night' + (bookingData.nights > 1 ? 's' : '');
+    document.getElementById('inv-guests').innerText   = bookingData.guests + ' guest' + (bookingData.guests > 1 ? 's' : '');
+    document.getElementById('inv-total').innerText    = '₹' + bookingData.total.toLocaleString('en-IN');
+    document.getElementById('inv-paid').innerText     = '₹' + amountPaid.toLocaleString('en-IN');
+    document.getElementById('inv-remaining').innerText= '₹' + remaining.toLocaleString('en-IN');
+
+    document.getElementById('paymentWrap').style.display = 'none';
+    document.getElementById('invoiceWrap').style.display = 'block';
+    setStep(4);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function newBooking() {
+    bookingData = {}; preSelectedRoom = null;
+    document.getElementById('bookingFormWrap').style.display = 'block';
+    document.getElementById('confirmWrap').style.display     = 'none';
+    document.getElementById('paymentWrap').style.display     = 'none';
+    document.getElementById('invoiceWrap').style.display     = 'none';
+    ['guestName','bookEmail','bookPhone','bookCheckin','bookCheckout','bookGuests','cardName','cardNumber','cardExpiry','cardCVV','customAmount']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    document.getElementById('bookRoomType').value = '';
+    setStep(1);
+}
+
+function setStep(n) {
+    [1,2,3,4].forEach(i => {
+        const el = document.getElementById('step' + i);
+        el.classList.remove('active', 'done');
+        if (i < n) el.classList.add('done');
+        else if (i === n) el.classList.add('active');
+    });
+    }
+
+// ===================== HISTORY =====================
+function loadHistory() {
+    const bks  = getBookings();
+    const list = document.getElementById('historyList');
+    if (bks.length === 0) {
+        list.innerHTML = '<div class="no-history">No bookings yet. Go ahead and book your first stay!</div>';
+        return;
+    }
+    list.innerHTML = bks.slice().reverse().map(b => `
+        <div class="history-card">
+            <div class="history-card-header">
+                <span class="room-name">${b.room} Room</span>
+                <span class="badge ${b.remaining > 0 ? 'badge-partial' : 'badge-paid'}">${b.remaining > 0 ? 'Partially Paid' : 'Fully Paid'}</span>
+            </div>
+            <div class="history-card-body">
+                <div class="history-row"><span>Booking Ref</span><span>${b.ref}</span></div>
+                <div class="history-row"><span>Guest</span><span>${b.name}</span></div>
+                <div class="history-row"><span>Check-In</span><span>${b.checkin}</span></div>
+                <div class="history-row"><span>Check-Out</span><span>${b.checkout}</span></div>
+                <div class="history-row"><span>Nights</span><span>${b.nights}</span></div>
+                <div class="history-row"><span>Guests</span><span>${b.guests}</span></div>
+                <div class="history-row"><span>Total</span><span>₹${b.total.toLocaleString('en-IN')}</span></div>
+                <div class="history-row"><span>Paid</span><span>₹${b.paid.toLocaleString('en-IN')}</span></div>
+                <div class="history-row"><span>Remaining</span><span>₹${b.remaining.toLocaleString('en-IN')}</span></div>
+                <div class="history-row"><span>Booking Date</span><span>${b.date}</span></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===================== INIT =====================
+document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+document.getElementById('loginUsername').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+
+</body>
+</html>
